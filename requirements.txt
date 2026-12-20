@@ -1,5 +1,5 @@
 click
 selenium
 requests
-bs4
 openai
+edge-tts

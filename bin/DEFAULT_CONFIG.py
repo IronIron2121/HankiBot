@@ -24,6 +24,19 @@ DEFAULT_EXAMPLES_COUNT = 2
 MAX_EXAMPLE_LENGTH = 50  # characters
 PREFERRED_DIFFICULTY_LEVEL = "HSK1-2"  # or "beginner", "intermediate", "advanced"
 
+# Audio (edge-tts) - all optional, HankiBot uses these defaults if they're missing
+# The word is recorded once in every voice listed; example sentences rotate through them.
+# See all voices: python -m edge_tts --list-voices | findstr zh-CN
+TTS_VOICES = [
+    "zh-CN-XiaoxiaoNeural",  # female, warm
+    "zh-CN-YunyangNeural",   # male, clear/newsreader
+    "zh-CN-XiaoyiNeural",    # female, lively
+]
+TTS_EXAMPLES = True  # also generate audio for each example sentence
+# Where to save the mp3s. None = auto-detect your Anki profile's collection.media
+# (only works if you have exactly one profile), e.g. r"C:\Users\you\AppData\Roaming\Anki2\User 1\collection.media"
+ANKI_MEDIA_DIR = None
+
 # API Model Configuration
 DEEPSEEK_MODEL = "deepseek-chat"
 
