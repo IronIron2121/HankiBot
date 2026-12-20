@@ -35,22 +35,26 @@ HEADERS = {
 
 def generate_examples_with_deepseek(word, meaning=None, count=None):
     """Generate example sentences using DeepSeek API"""
-    if not DEEPSEEK_API_KEY:
+    if not DEEPSEEK_API_KEY or DEEPSEEK_API_KEY.startswith("your_"):
         click.echo("DeepSeek API key not configured")
         return "[example not available - no API key]"
-    
+
     print("\nGenerating examples with DeepSeek...")
-    
+
     count = count or DEFAULT_EXAMPLES_COUNT
-    
-    response = client.chat.completions.create(
-        model="deepseek-chat",
-        messages=[
-            DEFAULT_PROMPT,
-            {"role": "user", "content": word}
-        ],
-        stream=False
-    )
+
+    try:
+        response = client.chat.completions.create(
+            model="deepseek-chat",
+            messages=[
+                DEFAULT_PROMPT,
+                {"role": "user", "content": word}
+            ],
+            stream=False
+        )
+    except Exception as e:
+        click.echo(f"DeepSeek request failed: {e}", err=True)
+        return "[examples not available - API error]"
 
     examples = response.choices[0].message.content
     
@@ -156,9 +160,10 @@ def parse_dong_chinese_html(html_content):
             meaning = data.get('gloss', '')
 
             # Advanced definition mode or fallback
-            if (not meaning and 'words' in data) or config['DEFINITION_MODE'] == 'ADVANCED':
+            words = data.get('words', [])
+            if (not meaning and words) or config['DEFINITION_MODE'] == 'ADVANCED':
                 char = data.get('char', '')
-                for word_entry in data['words']:
+                for word_entry in words:
                     if word_entry.get('simp') == char or word_entry.get('trad') == char:
                         if 'items' in word_entry and word_entry['items']:
                             definitions = word_entry['items'][0].get('definitions', [])
@@ -259,9 +264,16 @@ def display_card(card_data):
     click.echo("Stroke orders: Will be loaded dynamically by card template")
 
 
+def clean_field(value):
+    """Make a value safe for one tab-separated field: newlines become <br>, tabs become spaces"""
+    text = str(value)
+    text = text.replace('\r\n', '<br>').replace('\n', '<br>').replace('\r', '<br>')
+    return text.replace('\t', ' ')
+
+
 def save_cards(cards):
     """Save cards to Anki import file"""
-    header = "#separator:tab\n#html:true\n#guid column:1\n#notetype column:2\n#deck column:3\n#tags column:11\n"
+    header = "#separator:tab\n#html:true\n#guid column:1\n#notetype column:2\n#deck column:3\n#tags column:10\n"
     
     with open("anki_import.txt", 'w', encoding='utf-8') as f:
         f.write(header)
@@ -272,7 +284,7 @@ def save_cards(cards):
                 card['Lì zi (Zhōngwén)'], card['Character Explanation'],
                 card['tags']
             ]
-            f.write('\t'.join(fields) + '\n')
+            f.write('\t'.join(clean_field(field) for field in fields) + '\n')
     
     return "anki_import.txt"
 
@@ -312,6 +324,11 @@ def main():
                 click.echo(f"Saved {len(all_cards)} card(s) to {filename}")
             click.echo("\nGoodbye!")
             break
+        except Exception as e:
+            click.echo(f"\nSomething went wrong with that word: {e}", err=True)
+            click.echo(traceback.format_exc(), err=True)
+            click.echo(f"Your {len(all_cards)} card(s) so far are kept - try another word.\n")
+            continue
 
 
 if __name__ == "__main__":
