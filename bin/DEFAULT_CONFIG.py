@@ -20,7 +20,7 @@ DEEPSEEK_BASE_URL = "https://api.deepseek.com"
 #     raise ValueError("DEEPSEEK_API_KEY environment variable is required")
 
 # Application Configuration
-DEFAULT_EXAMPLES_COUNT = 2
+DEFAULT_EXAMPLES_COUNT = 3
 MAX_EXAMPLE_LENGTH = 50  # characters
 PREFERRED_DIFFICULTY_LEVEL = "HSK1-2"  # or "beginner", "intermediate", "advanced"
 
@@ -33,6 +33,7 @@ TTS_VOICES = [
     "zh-CN-XiaoyiNeural",    # female, lively
 ]
 TTS_EXAMPLES = True  # also generate audio for each example sentence
+TTS_RATE = "-25%"  # speaking speed for all voices: "+0%" is normal; must be a signed percentage like "-20%" or "+10%"
 # Where to save the mp3s. None = auto-detect your Anki profile's collection.media
 # (only works if you have exactly one profile), e.g. r"C:\Users\you\AppData\Roaming\Anki2\User 1\collection.media"
 ANKI_MEDIA_DIR = None
